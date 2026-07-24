@@ -1,25 +1,28 @@
-# TODO: choose a base image.
-#   - Use a Python 3.11 image, "slim" variant recommended (smaller, fewer
-#     packages than the default image).
+# ---- Build stage --------------------------------------------------------
+FROM python:3.11.9-alpine AS build
 
-# TODO: set the working directory for the rest of the instructions below
-#   (e.g. /app).
+WORKDIR /app
 
-# TODO: install dependencies.
-#   - Copy ONLY requirements.txt first, then run pip install.
-#   - Copying requirements.txt before the rest of the source means Docker
-#     can reuse this layer from cache when only your source code changes,
-#     instead of reinstalling every dependency on every build.
-#   - Use `pip install --no-cache-dir -r requirements.txt` to avoid
-#     bloating the image with pip's download cache.
+# Build tooling for any dependency without a prebuilt musllinux wheel;
+# discarded along with this stage, so it never reaches the runtime image.
+RUN apk add --no-cache --virtual .build-deps build-base libffi-dev
 
-# TODO: copy the rest of the service source code into the image.
+COPY requirements.txt .
+RUN pip install --no-cache-dir --prefix=/install -r requirements.txt
 
-# TODO: document the port this service listens on.
-#   - This is metadata only — it does not publish the port. Publishing
-#     happens in docker-compose.yml.
+# ---- Runtime stage --------------------------------------------------------
+FROM python:3.11.9-alpine
 
-# TODO: define the container's start command.
-#   - Run with uvicorn: `uvicorn main:app --host 0.0.0.0 --port 8000`
-#   - Binding to 0.0.0.0 (not 127.0.0.1) is required — otherwise the
-#     service is unreachable from other containers on the network.
+RUN addgroup -S -g 10001 catalog \
+    && adduser -S -D -H -u 10001 -G catalog catalog
+
+WORKDIR /app
+
+COPY --from=build /install /usr/local
+COPY --chown=catalog:catalog . .
+
+USER 10001
+
+EXPOSE 8002
+
+CMD ["uvicorn", "main:app", "--host", "0.0.0.0", "--port", "8002"]
