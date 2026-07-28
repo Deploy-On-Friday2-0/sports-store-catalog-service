@@ -13,7 +13,7 @@ FastAPI service responsible for products, variants, filtering, inventory checks,
 ```bash
 python -m venv .venv
 source .venv/bin/activate
-pip install -r requirements.txt
+pip install -r requirements-dev.txt
 cp .env.example .env
 uvicorn main:app --reload --port 8002
 ```
@@ -21,5 +21,7 @@ uvicorn main:app --reload --port 8002
 ## Tests
 
 ```bash
-pytest tests/ -v
+ruff check .
+pytest
+python -m pip check
 ```
