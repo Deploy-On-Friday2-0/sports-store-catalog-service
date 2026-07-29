@@ -1,13 +1,14 @@
-import os
 from datetime import datetime, timedelta, timezone
-
-os.environ["JWT_SECRET"] = "test-secret"
 
 import jwt
 import pytest
 from fastapi.testclient import TestClient
 
+import security
 from main import app
+
+TEST_JWT_SECRET = "test-secret-key-that-is-at-least-32-bytes"
+security.JWT_SECRET = TEST_JWT_SECRET
 
 
 class AsyncCursor:
@@ -36,15 +37,19 @@ class AsyncCursor:
             raise StopAsyncIteration
 
 
-def make_token(user_id="507f1f77bcf86cd799439011", email="user@test.com",
-               role="customer", expires_minutes=60):
+def make_token(
+    user_id="507f1f77bcf86cd799439011",
+    email="user@test.com",
+    role="customer",
+    expires_minutes=60,
+):
     payload = {
         "sub": user_id,
         "email": email,
         "role": role,
         "exp": datetime.now(timezone.utc) + timedelta(minutes=expires_minutes),
     }
-    return jwt.encode(payload, "test-secret", algorithm="HS256")
+    return jwt.encode(payload, TEST_JWT_SECRET, algorithm="HS256")
 
 
 @pytest.fixture

@@ -2,6 +2,7 @@ import logging
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from pymongo.errors import PyMongoError
 
 from database import products_collection
 from routes import internal, products
@@ -31,7 +32,7 @@ async def create_indexes():
         await products_collection.create_index(
             [("name", "text"), ("description", "text")]
         )
-    except Exception as exc:  # Mongo may be unavailable (e.g. unit tests)
+    except PyMongoError as exc:  # Mongo may be unavailable (e.g. unit tests)
         logger.warning("Index creation skipped: %s", exc)
 
 
