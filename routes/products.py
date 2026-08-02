@@ -33,6 +33,16 @@ async def list_products(
     limit: int = Query(default=20, ge=1, le=100),
     skip: int = Query(default=0, ge=0),
 ):
+    import asyncio
+    import os
+    import random
+    
+    canary_bug = os.getenv("CANARY_BUG_TYPE")
+    if canary_bug == "500" and random.random() < 0.02:
+        raise HTTPException(status_code=500, detail="Simulated 500 Canary Bug (2% failure rate)")
+    elif canary_bug == "latency":
+        await asyncio.sleep(0.5)
+
     query: dict = {"is_active": True}
     if category:
         query["category"] = category
