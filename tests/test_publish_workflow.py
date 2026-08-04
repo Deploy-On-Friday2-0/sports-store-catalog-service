@@ -51,8 +51,8 @@ def test_no_deployment_commands_used():
 def _assert_writeback_contract(content):
     image_file = "environments/production/images/catalog-service.yaml"
     push_index = content.index("docker push")
-    token_index = content.index("actions/create-github-app-token@v3")
-    yq_index = content.index("mikefarah/yq@v4.53.2")
+    token_index = content.index("actions/create-github-app-token@bcd2ba49218906704ab6c1aa796996da409d3eb1")
+    yq_index = content.index("mikefarah/yq@751d8ad57b84f1794661bc70c0afb92a22ad7b3c")
     commit_index = content.index("git commit -m")
 
     assert push_index < token_index < yq_index < commit_index
@@ -91,7 +91,7 @@ def test_gitops_image_tag_writeback_contract():
 @pytest.mark.parametrize(
     "required_fragment",
     [
-        "actions/create-github-app-token@v3",
+        "actions/create-github-app-token@bcd2ba49218906704ab6c1aa796996da409d3eb1",
         ".image.tag = strenv(IMAGE_TAG)",
         'git diff --quiet -- "$IMAGE_FILE"',
         "[skip ci]",
